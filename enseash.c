@@ -1,3 +1,5 @@
+// THONG SOUM Julaivane
+// ROUX--LACAZE Clémentine
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -10,20 +12,20 @@
 #define BUFSIZE 128
 
 int main() {
-  char buf[BUFSIZE];
+  char welcome[BUFSIZE];
   size_t nbytes;
   
-  // putting the welcome message in the buffer buf
-  strcpy(buf, "Welcome to ENSEA Tiny Shell.\nType 'exit' to quit.\nenseash %\n");
+  // putting the welcome message in the buffer welcome
+  strcpy(welcome, "Welcome to ENSEA Tiny Shell.\nType 'exit' to quit.\nenseash %");
   // getting the number of bytes that will have to be written
-  nbytes= strlen(buf);
+  nbytes= strlen(welcome);
   
   // writing and error management
-  if (write(STDOUT_FILENO, buf, nbytes) == -1){
+  if (write(STDOUT_FILENO, welcome, nbytes) == -1){
     perror("write");
     close(STDOUT_FILENO);
     exit(EXIT_FAILURE);
   }
-  close(STDOUT_FILENO);
+  // not closing the micro shell
   exit(EXIT_SUCCESS);
 }
