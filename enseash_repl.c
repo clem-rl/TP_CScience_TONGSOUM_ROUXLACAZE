@@ -74,7 +74,7 @@ int repl(){
       close(STDIN_FILENO);
       exit(EXIT_FAILURE);
     }
-    // getting rid of the "\0" at the end of the comm string
+    // getting rid of the end of line symbol at the end of the comm string
     memcpy(commclean, comm, ret-1); //copies ret-1 bytes of comm in commclean
     // checking modif
     if (write(STDOUT_FILENO, commclean, ret-1) == -1){
@@ -84,6 +84,7 @@ int repl(){
     }
   
     // executing user command
+    // creating a child for exec because it replaces the code after its call
     pid= fork();
     
     if (pid != 0){ // father
