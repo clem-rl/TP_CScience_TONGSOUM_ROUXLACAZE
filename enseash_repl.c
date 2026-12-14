@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include <sys/wait.h>
+#include <memory.h>
 
 #define BUFSIZE 128
 
@@ -60,7 +61,7 @@ int welcome_msg() {
 int repl(){
   ssize_t ret;
   char comm[BUFSIZE];
-  char commclean[BUFSIZE];
+  char *commclean;
   
   int pid;
   int status;
@@ -74,14 +75,18 @@ int repl(){
       close(STDIN_FILENO);
       exit(EXIT_FAILURE);
     }
+    
     // getting rid of the end of line symbol at the end of the comm string
-    memcpy(commclean, comm, ret-1); //copies ret-1 bytes of comm in commclean
-    // checking modif
-    if (write(STDOUT_FILENO, commclean, ret-1) == -1){
-      perror("write");
+    // 'cleaned-up' string will be in buffer commclean
+      // appropriate size for buffer commclean is ret-1, we allocate it the exact size needed in the memory
+    commclean= malloc(ret-1);
+    if (commclean == NULL){ // error management
+      perror("malloc");
       close(STDOUT_FILENO);
       exit(EXIT_FAILURE);
     }
+    // copying the ret-1 bytes of comm in commclean
+    memcpy(commclean, comm, ret-1);
   
     // executing user command
     // creating a child for exec because it replaces the code after its call
@@ -92,6 +97,7 @@ int repl(){
     }
     else { // child
       // executing command with execXY: comm as file name corresponding to the command (Y=p), and no arguments ( X=l, args ending with (char *)NULL )
+      
       execlp(commclean, commclean, (char *)NULL);
       // if the execlp worked, the following code should have been replaced
       perror("execlp");
@@ -100,6 +106,7 @@ int repl(){
     
     // printing prompt
     if (prompt() == -1){
+      // already handled closing shell
       exit(EXIT_FAILURE);
     }
   } 
