@@ -1,4 +1,3 @@
-
 // THONG SOUM Julaivane
 // ROUX--LACAZE Clémentine
 #include <stdlib.h>
@@ -58,10 +57,29 @@ int welcome_msg() {
   return EXIT_SUCCESS;
 }
 
+int print_exit() {
+  char bye[BUFSIZE];
+  size_t nbytes;
+  
+  // putting the bye message in the buffer bye
+  strcpy(bye, "bye, bye ...\n");
+  // getting the number of bytes that will have to be written
+  nbytes= strlen(bye);
+  
+  // writing and error management
+  if (write(STDOUT_FILENO, bye, nbytes) == -1){
+    perror("write");
+    close(STDOUT_FILENO);
+    exit(EXIT_FAILURE);
+  }
+  
+  return EXIT_SUCCESS;
+}
+
 int repl(){
   ssize_t ret;
   char comm[BUFSIZE];
-  char commclean[BUFSIZE];
+  char *commclean;
   
   int pid;
   int status;
@@ -75,14 +93,26 @@ int repl(){
       close(STDIN_FILENO);
       exit(EXIT_FAILURE);
     }
+    
+    // if the command is "exit", call the exit function
+    if (strncmp(comm, "exit", 4) == 0) {
+      print_exit();
+      // closing the tiny shell
+      close(STDOUT_FILENO);
+      exit(EXIT_SUCCESS);
+    }
+    
     // getting rid of the end of line symbol at the end of the comm string
-    memcpy(commclean, comm, ret-1); //copies ret-1 bytes of comm in commclean
-    // checking modif
-    if (write(STDOUT_FILENO, commclean, ret-1) == -1){
-      perror("write");
+    // 'cleaned-up' string will be in buffer commclean
+      // appropriate size for buffer commclean is ret-1, we allocate it the exact size needed in the memory
+    commclean= malloc(ret-1);
+    if (commclean == NULL){ // error management
+      perror("malloc");
       close(STDOUT_FILENO);
       exit(EXIT_FAILURE);
     }
+    // copying the ret-1 bytes of comm in commclean
+    memcpy(commclean, comm, ret-1);
   
     // executing user command
     // creating a child for exec because it replaces the code after its call
@@ -101,6 +131,7 @@ int repl(){
     
     // printing prompt
     if (prompt() == -1){
+      // already handled closing shell
       exit(EXIT_FAILURE);
     }
   } 
@@ -108,57 +139,15 @@ int repl(){
   return EXIT_SUCCESS;
 }
 
-int print_exit() {
-  char bye[BUFSIZE];
-  size_t nbytes;
-  
-  // putting the bye message in the buffer bye
-  strcpy(bye, "bye, bye ...\n");
-  // getting the number of bytes that will have to be written
-  nbytes= strlen(bye);
-  
-  // writing and error management
-  if (write(STDOUT_FILENO, bye, nbytes) == -1){
-    perror("write");
-    close(STDOUT_FILENO);
-    exit(EXIT_FAILURE);
-  }
-  
-  // closing the tiny shell
-  close(STDOUT_FILENO);
-  exit(EXIT_SUCCESS);
-}
-
-int exit_function(){
-    char command[BUFSIZE];
-    size_t nbyte = BUFSIZE;
-    ssize_t bytes_read;
-    
-    bytes_read = read(STDIN_FILENO, command, nbyte); //return the number of bytes read from the standard input
-    if (bytes_read == -1){
-        perror("read");
-        exit(EXIT_FAILURE);
-   }
-   
-   // if the command is "exit", call the exit_function
-   if (strncmp(command, "exit", 4) == 0) {
-    print_exit();
-   }
-   
-   exit(EXIT_SUCCESS);
-}
 
 int main(){
   if (welcome_msg() == -1){
     exit(EXIT_FAILURE);
   }
   
-  
-  if (exit_function() == -1){
+  if (repl() == -1){
     exit(EXIT_FAILURE);
-  }
-
-  
+  }  
 
   exit(EXIT_SUCCESS);
 }

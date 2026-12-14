@@ -10,7 +10,6 @@
 #include <string.h>
 
 #include <sys/wait.h>
-#include <memory.h>
 
 #define BUFSIZE 128
 
