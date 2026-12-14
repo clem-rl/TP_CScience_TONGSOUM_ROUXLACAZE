@@ -31,9 +31,41 @@ Next session, we will fix the `repl` function and test the `exit` command.
 
 ##  Session 2
 
-We began to test the `exit` function without the `repl`. As you can see below, it works well :
+We began the session in testing the `exit` function without the `repl`. As you can see below, it works well :
 
 ![exit](figures/exit.png)
 
 While Clémentine tried to fix the `repl` function, Julaïvane continued to coding the other features.
+
+Then, we tried to display the **return code** next to the enseash prompt. In order to do this, we needed to concatenante string and to convert int, as exit and signal, in to sring.
+
+we used the follwing funcion : 
+-`WEXITSTATUS(status)` and `WTERMSIG(status)` function retrieve the return code as an int.
+-`snprintf` convert an argument in to a string and stores it in a buffer.
+
+with the concatenation of the different argument, the shell will display the return code in to the prompt.
+
+![return code](figures/returnCode.png)
+
+On the example, we tried the command date and it successed [exit 0].
+
+With the print of the return code we wanted to diplay the **time of commands execution**. For this feature, we needed to access to the clock before and after executing a function. In making the difference between this two values, we can compute the execution time.
+
+we chose the following values of the clock :
+- right before creating the child process (the creation of the fork starts the execution of the command).
+- right after comes back in the father process (means that the process is over).
+
+The giving function to have access to the clock is `clock_gettime`. It stores the clock value in a variable. We chose to take the time in nanosecond and converted in to millisecond for more precisions.
+
+To display our value of time execution, we needed to convert the difference (int) into a string in order to concatenate.
+
+![return code](figures/gettime_date.png)
+
+As wee can see on the example, the command date was executed with success in 3 ms.
+
+## Conclusion
+
+This lab session provided hands-on experience with core Linux systems programming concepts by building a minimal shell (enseash) from scratch. We learned how to write and interact with a stream.
+
+
 
