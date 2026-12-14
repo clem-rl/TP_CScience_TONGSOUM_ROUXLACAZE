@@ -30,3 +30,10 @@ As the welcome message tells us, a user has to type "exit" to quit the shell. In
 Next session, we will fix the `repl` function and test the `exit` command.
 
 ##  Session 2
+
+We began to test the `exit` function without the `repl`. As you can see below, it works well :
+
+![exit](figures/exit.png)
+
+While Clémentine tried to fix the `repl` function, Julaïvane continued to coding the other features.
+
