@@ -31,41 +31,45 @@ Next session, we will fix the `repl` function and test the `exit` command.
 
 ##  Session 2
 
-We began the session in testing the `exit` function without the `repl`. As you can see below, it works well :
+We began the session by testing the `exit` function without the `repl`. As you can see below, it works well :
 
 ![exit](figures/exit.png)
 
-While Clémentine tried to fix the `repl` function, Julaïvane continued to coding the other features.
+While Clémentine was fixing the `repl` function, Julaïvane continued coding the other features.
 
-Then, we tried to display the **return code** next to the enseash prompt. In order to do this, we needed to concatenante string and to convert int, as exit and signal, in to sring.
+Displaying the whole commclean buffer showed that, while the beginning was the command, the rest of the buffer was filled with the welcome message. To correct this, we used `malloc` to allocate a space in memory for commclean that would be exactly the length of comm -1. That worked.
 
-we used the follwing funcion : 
--`WEXITSTATUS(status)` and `WTERMSIG(status)` function retrieve the return code as an int.
--`snprintf` convert an argument in to a string and stores it in a buffer.
+Then, we tried to display the **return or signal code** next to the enseash prompt. In order to do this, we needed to concatenante strings, and to convert the integers returned by a function or a signal code to string.
+
+We used the following functions: 
+-`WEXITSTATUS(status)` and `WTERMSIG(status)` function retrieves the return code as an int.
+-`snprintf` stores its last argument in a char buffer (rather than in a stream like printf) with the specified format, here decimal.
 
 with the concatenation of the different argument, the shell will display the return code in to the prompt.
 
 ![return code](figures/returnCode.png)
 
-On the example, we tried the command date and it successed [exit 0].
+In the example, we tried the command date and it succeeded [exit 0].
 
-With the print of the return code we wanted to diplay the **time of commands execution**. For this feature, we needed to access to the clock before and after executing a function. In making the difference between this two values, we can compute the execution time.
+With the print of the return code we wanted to display the **time of commands execution**. For this feature, we needed to access to the clock before and after executing a function. In calculating the difference between this two values, we can compute the execution time.
 
-we chose the following values of the clock :
+We chose the following moments to store the values of the clock :
 - right before creating the child process (the creation of the fork starts the execution of the command).
-- right after comes back in the father process (means that the process is over).
+- right after the execution in the child is over.
 
-The giving function to have access to the clock is `clock_gettime`. It stores the clock value in a variable. We chose to take the time in nanosecond and converted in to millisecond for more precisions.
 
-To display our value of time execution, we needed to convert the difference (int) into a string in order to concatenate.
+The given function to have access to the clock is `clock_gettime`. It stores the clock value in a structure. We chose to take the time in nanoseconds and converted it to milliseconds for more relevant precision.
+
+Furthermore, both the calls are done in the same process, the father.
+
+To display our value of time execution, we needed to convert the difference (int) into a string. This enabled us to concatenate it to the prompt string.
 
 ![return code](figures/gettime_date.png)
 
-As wee can see on the example, the command date was executed with success in 3 ms.
+As we can see on the example, the command date was executed with success in 3 ms.
 
 ## Conclusion
 
-This lab session provided hands-on experience with core Linux systems programming concepts by building a minimal shell (enseash) from scratch. We learned how to write and interact with a stream.
+This lab session provided hands-on experience with core Linux system programming concepts by building a minimal shell (enseash) from scratch. We learned how to and interact with the terminal, by reading user inputs from it and displaying messages.
 
-
-
+The main fuctions we learned to use were execlp, malloc, memcpy, strcpy and strcat, as well as snprintf.
